@@ -1,0 +1,13 @@
+{
+  "name": "warung-awan",
+  "private": true,
+  "description": "Website pemesanan restoran — Tugas Besar Komputasi Awan (Webserver + Database Server + Load Balancer)",
+  "scripts": {
+    "install:all": "npm --prefix server install && npm --prefix client install",
+    "build": "npm --prefix client run build",
+    "setup": "npm run install:all && npm run build",
+    "start": "npm --prefix server start",
+    "dev:server": "npm --prefix server run dev",
+    "dev:client": "npm --prefix client run dev"
+  }
+}
