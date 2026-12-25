@@ -10,11 +10,13 @@ export function AppLayout() {
   const { user } = useAuth();
   const { isOpen, setOpen } = useCart();
   const isBuyer = user?.role === "buyer";
+  // Landing page tampil full-bleed (tanpa container) untuk hero bergaya Persona 5
+  const fullBleed = useLocation().pathname === "/";
 
   return (
     <div className="min-h-screen bg-background-full text-text-primary">
       <AppHeader onCartClick={isBuyer ? () => setOpen(true) : undefined} />
-      <main className="mx-auto max-w-6xl px-4 py-8">
+      <main className={fullBleed ? undefined : "mx-auto max-w-6xl px-4 py-8"}>
         <Outlet />
       </main>
       {isBuyer && <CartDrawer isOpen={isOpen} onOpenChange={setOpen} />}

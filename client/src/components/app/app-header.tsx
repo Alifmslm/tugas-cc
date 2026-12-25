@@ -33,12 +33,12 @@ export function AppHeader({ onCartClick }: { onCartClick?: () => void }) {
 
   return (
     <header className="sticky top-0 z-40 border-b border-separator-border bg-background-full/85 backdrop-blur">
-      <div className="mx-auto flex h-16 max-w-6xl items-center gap-4 px-4">
+      <div className="mx-auto flex h-16 max-w-6xl items-center gap-3 px-4">
         <Link to="/" className="flex items-center gap-2 text-text-primary">
           <span className="flex size-8 items-center justify-center rounded-xl bg-accent-500 text-white">
             <RiRestaurantLine aria-hidden className="size-5" />
           </span>
-          <span className="text-headline-semibold">Warung Awan</span>
+          <span className="hidden text-headline-semibold sm:inline">Warung Awan</span>
         </Link>
 
         {user && (
@@ -63,7 +63,7 @@ export function AppHeader({ onCartClick }: { onCartClick?: () => void }) {
 
         <div className="ms-auto flex items-center gap-2">
           <InstanceBadge />
-          <ThemeToggle appearance="segmented" size="small" />
+          <span className="hidden sm:block"><ThemeToggle appearance="segmented" size="small" /></span>
           {user?.role === "buyer" && onCartClick && (
             <Button variant="secondary" size="small" leadingIcon={RiShoppingBag3Line} onClick={onCartClick}>
               Keranjang {count > 0 && <Counter>{count}</Counter>}
