@@ -1,5 +1,5 @@
 import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom";
-import { Toaster } from "@/components/base/toast/toast";
+import { Toaster } from "@/components/ui/toast";
 import { AppLayout, RequireRole } from "@/components/app/layout";
 import { AuthProvider } from "@/context/auth";
 import { CartProvider } from "@/context/cart";
@@ -37,7 +37,7 @@ export default function App() {
             </Route>
           </Routes>
         </BrowserRouter>
-        <Toaster position="bottom-end" />
+        <Toaster />
       </CartProvider>
     </AuthProvider>
   );

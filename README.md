@@ -13,7 +13,7 @@ Website untuk **Tugas Besar BBK3CAB3 Komputasi Awan**. Website ini dipakai untuk
 | **Publik** | Landing page, preview menu, bagian **"Built by"** (nama + NIM anggota kelompok, diambil dari database) |
 | **Buyer** | Register & login, lihat menu (filter kategori + search), keranjang, checkout (dummy "Bayar di Tempat", tanpa payment gateway), riwayat pesanan + status, batalkan pesanan yang masih Pending |
 | **Admin** | Login, dashboard statistik, **CRUD menu** (tambah/ubah/hapus, tandai habis), kelola pesanan masuk (ubah status Pending → Diproses → Selesai / Dibatalkan) |
-| **Semua** | Badge instance server (klik untuk request ulang), mode gelap/terang |
+| **Semua** | Badge instance server (klik untuk request ulang) |
 
 **Akun default** (dari `db/schema.sql`):
 - Admin: `admin` / `admin123`
@@ -21,7 +21,7 @@ Website untuk **Tugas Besar BBK3CAB3 Komputasi Awan**. Website ini dipakai untuk
 
 ## Tech Stack
 
-- **Frontend**: React 19 + Vite + Tailwind CSS v4 + komponen **[BoardUI](https://www.boardui.com)** (`client/src/components/base/*`)
+- **Frontend**: React 19 + Vite + Tailwind CSS v4, dengan komponen UI buatan sendiri bergaya **Persona 5 × funky 80's** (`client/src/components/ui/*`)
 - **Backend**: Node.js 22 + Express 5 (REST API di `/api/*`, sekaligus menyajikan hasil build React)
 - **Database**: MySQL 8 / MariaDB 10+
 - **Session**: disimpan di tabel MySQL (`express-mysql-session`), jadi login tetap valid walaupun Load Balancer memindahkan request ke instance lain
@@ -29,9 +29,10 @@ Website untuk **Tugas Besar BBK3CAB3 Komputasi Awan**. Website ini dipakai untuk
 ## Struktur Folder
 
 ```
-├── client/                 # React + BoardUI (di-build jadi client/dist)
+├── client/                 # React (di-build jadi client/dist)
 │   └── src/
-│       ├── components/base # komponen BoardUI (button, input, modal, table, ...)
+│       ├── components/ui   # design system P5: button, field, dialog, toast, tag, decor, ...
+│       ├── styles/         # globals.css (token warna/font) + p5.css (tekstur, animasi)
 │       ├── components/app  # komponen aplikasi (header, cart drawer, instance badge)
 │       ├── pages/          # landing, auth, buyer/*, admin/*
 │       └── context/        # auth & keranjang

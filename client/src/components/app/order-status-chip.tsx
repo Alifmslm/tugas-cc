@@ -1,14 +1,14 @@
-import { Chip } from "@/components/base/badges/chip";
-import type { ChipColor } from "@/components/base/badges/chip";
+import { Tag } from "@/components/ui/tag";
+import type { TagColor } from "@/components/ui/tag";
 import type { OrderStatus } from "@/lib/api";
 
-const COLOR: Record<OrderStatus, ChipColor> = {
+const COLOR: Record<OrderStatus, TagColor> = {
   Pending: "yellow",
-  Diproses: "blue",
+  Diproses: "cyan",
   Selesai: "lime",
-  Dibatalkan: "rose",
+  Dibatalkan: "red",
 };
 
 export function OrderStatusChip({ status }: { status: OrderStatus }) {
-  return <Chip variant="caption" color={COLOR[status]}>{status}</Chip>;
+  return <Tag color={COLOR[status]}>{status}</Tag>;
 }

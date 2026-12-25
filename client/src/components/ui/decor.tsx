@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import type { CSSProperties, ReactNode } from "react";
 import { cx } from "@/utils/cx";
 
-/* Persona 5 × 80's building blocks untuk landing page. Semua dekoratif:
+/* Persona 5 × 80's hiasan (ransom text, starburst, stiker, marquee, memphis shapes). Semua dekoratif:
  * bentuk & teks hiasan memakai aria-hidden, konten penting tetap teks biasa. */
 
 /** Angka "acak" yang deterministik, jadi tampilan tidak berubah tiap render. */
