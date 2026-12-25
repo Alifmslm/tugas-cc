@@ -1,0 +1,16 @@
+# systemd service agar aplikasi otomatis jalan saat instance boot.
+# Salin ke /etc/systemd/system/restoran.service lalu:
+#   sudo systemctl daemon-reload && sudo systemctl enable --now restoran
+[Unit]
+Description=Warung Awan (Restoran) Web Server
+After=network.target
+
+[Service]
+WorkingDirectory=/home/ubuntu/restoran/server
+ExecStart=/usr/bin/node index.js
+Restart=always
+User=ubuntu
+Environment=NODE_ENV=production
+
+[Install]
+WantedBy=multi-user.target
