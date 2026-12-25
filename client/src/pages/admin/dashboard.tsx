@@ -1,13 +1,36 @@
 import { useEffect, useState } from "react";
+import type { ComponentType } from "react";
 import { useNavigate } from "react-router-dom";
 import { RiArrowRightLine, RiFileList3Line, RiMoneyDollarCircleLine, RiRestaurant2Line, RiUserLine } from "@remixicon/react";
-import { StatCards } from "@/components/application/dashboard/stat-cards";
-import { Button } from "@/components/base/buttons/button";
+import { Button } from "@/components/ui/button";
+import { Panel } from "@/components/ui/panel";
 import { OrderStatusChip } from "@/components/app/order-status-chip";
-import { PageTitle } from "@/components/app/layout";
+import { EmptyState, PageTitle } from "@/components/app/layout";
 import { useAuth } from "@/context/auth";
 import { api, rupiah, tanggal } from "@/lib/api";
 import type { Order, Stats } from "@/lib/api";
+import { cx } from "@/utils/cx";
+
+type Tone = "red" | "black" | "yellow" | "cyan";
+const TONE: Record<Tone, string> = {
+  red: "bg-p5-red text-p5-white",
+  black: "bg-p5-black text-p5-white p5-halftone-light",
+  yellow: "bg-p5-yellow text-p5-black p5-halftone",
+  cyan: "bg-p5-cyan text-p5-black",
+};
+
+function StatCard({ icon: Icon, label, value, note, tone, tilt }: { icon: ComponentType<{ className?: string }>; label: string; value: string; note: string; tone: Tone; tilt: number }) {
+  return (
+    <div className={cx("relative overflow-hidden border-[3px] border-p5-black p-5 shadow-hard transition-transform hover:-translate-y-1", TONE[tone])} style={{ transform: `rotate(${tilt}deg)` }}>
+      <Icon aria-hidden className="absolute -bottom-3 -right-3 size-24 opacity-20" />
+      <span className="font-mono text-xs font-bold uppercase tracking-widest opacity-80">{label}</span>
+      <p className="mt-2 font-display text-4xl leading-none">{value}</p>
+      <p className="mt-3 inline-block -skew-x-12 border-2 border-p5-black bg-p5-white px-2 py-0.5 font-mono text-[11px] font-bold uppercase text-p5-black">
+        <span className="inline-block skew-x-12">{note}</span>
+      </p>
+    </div>
+  );
+}
 
 export function AdminDashboardPage() {
   const { user } = useAuth();
@@ -22,43 +45,44 @@ export function AdminDashboardPage() {
 
   return (
     <>
-      <PageTitle title={`Halo, ${user?.nama}`} description="Ringkasan aktivitas restoran hari ini." />
+      <PageTitle title={`Halo, ${user?.nama}`} description="Ringkasan aktivitas restoran." />
 
       {stats && (
-        <StatCards
-          stats={[
-            { icon: RiRestaurant2Line, label: "Total Menu", value: String(stats.total_menu), delta: "item", deltaColor: "neutral" },
-            { icon: RiFileList3Line, label: "Total Pesanan", value: String(stats.total_pesanan), delta: `${stats.pesanan_pending} pending`, deltaColor: stats.pesanan_pending ? "rose" : "lime" },
-            { icon: RiMoneyDollarCircleLine, label: "Pendapatan (Selesai)", value: rupiah(stats.pendapatan), delta: "selesai", deltaColor: "lime" },
-            { icon: RiUserLine, label: "Buyer Terdaftar", value: String(stats.total_buyer), delta: "akun", deltaColor: "neutral" },
-          ]}
-        />
+        <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
+          <StatCard icon={RiRestaurant2Line} label="Total menu" value={String(stats.total_menu)} note="item di database" tone="red" tilt={-1.5} />
+          <StatCard icon={RiFileList3Line} label="Total pesanan" value={String(stats.total_pesanan)} note={`${stats.pesanan_pending} pending`} tone="black" tilt={1} />
+          <StatCard icon={RiMoneyDollarCircleLine} label="Pendapatan" value={rupiah(stats.pendapatan)} note="pesanan selesai" tone="yellow" tilt={-1} />
+          <StatCard icon={RiUserLine} label="Buyer" value={String(stats.total_buyer)} note="akun terdaftar" tone="cyan" tilt={1.5} />
+        </div>
       )}
 
-      <section className="mt-8 rounded-3xl border border-border-button-default bg-background-primary-default p-5 shadow-xs">
-        <div className="mb-4 flex items-center justify-between">
-          <h2 className="text-headline-semibold text-text-primary">Pesanan terbaru</h2>
-          <Button variant="ghost" size="small" trailingIcon={RiArrowRightLine} onClick={() => navigate("/admin/pesanan")}>Kelola</Button>
+      <Panel className="mt-12">
+        <div className="p5-on-dark flex items-center justify-between gap-4 bg-p5-black px-5 py-3 text-p5-white">
+          <h2 className="font-display text-2xl uppercase tracking-wide">Pesanan terbaru</h2>
+          <Button variant="yellow" size="sm" trailingIcon={RiArrowRightLine} onClick={() => navigate("/admin/pesanan")}>Kelola</Button>
         </div>
         {orders.length === 0 ? (
-          <p className="py-8 text-center text-body-regular text-text-tertiary">Belum ada pesanan.</p>
+          <div className="p-5"><EmptyState>Belum ada pesanan</EmptyState></div>
         ) : (
-          <ul className="flex flex-col divide-y divide-separator-border">
+          <ul className="divide-y-2 divide-p5-black/10">
             {orders.map((o) => (
-              <li key={o.id} className="flex flex-wrap items-center justify-between gap-2 py-3">
-                <div className="flex flex-col">
-                  <span className="text-body-medium text-text-primary">#{o.id} · {o.nama_buyer}</span>
-                  <span className="text-body-2-regular text-text-tertiary">{tanggal(o.created_at)} · {o.items.length} item</span>
+              <li key={o.id} className="flex flex-wrap items-center justify-between gap-3 px-5 py-4 transition-colors hover:bg-p5-yellow/30">
+                <div className="flex items-center gap-4">
+                  <span className="font-display text-2xl text-p5-red">#{o.id}</span>
+                  <div className="flex flex-col">
+                    <span className="font-semibold">{o.nama_buyer}</span>
+                    <span className="font-mono text-xs uppercase text-p5-black/60">{tanggal(o.created_at)} · {o.items.length} item</span>
+                  </div>
                 </div>
-                <div className="flex items-center gap-3">
+                <div className="flex items-center gap-4">
                   <OrderStatusChip status={o.status} />
-                  <span className="w-28 text-end text-body-medium text-text-primary tabular-nums">{rupiah(o.total_harga)}</span>
+                  <span className="w-28 text-end font-display text-xl">{rupiah(o.total_harga)}</span>
                 </div>
               </li>
             ))}
           </ul>
         )}
-      </section>
+      </Panel>
     </>
   );
 }

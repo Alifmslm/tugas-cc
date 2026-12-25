@@ -1,9 +1,10 @@
 import { useState } from "react";
-import type { FormEvent } from "react";
+import type { FormEvent, ReactNode } from "react";
 import { Link, Navigate, useLocation, useNavigate } from "react-router-dom";
-import { RiLockLine, RiRestaurantLine, RiUserLine } from "@remixicon/react";
-import { Button } from "@/components/base/buttons/button";
-import { Input } from "@/components/base/input/input";
+import { RiArrowRightLine, RiLockLine, RiUserLine } from "@remixicon/react";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/field";
+import { RansomText, Sparkle, Starburst, Triangle, Zigzag } from "@/components/ui/decor";
 import { useAuth } from "@/context/auth";
 import type { User } from "@/lib/api";
 
@@ -11,21 +12,33 @@ function homeFor(user: User) {
   return user.role === "admin" ? "/admin" : "/menu";
 }
 
-function AuthCard({ title, description, children, footer }: { title: string; description: string; children: React.ReactNode; footer: React.ReactNode }) {
+/** Latar merah + kartu ala "calling card" untuk halaman login & register. */
+function AuthScene({ title, kicker, children, footer, sticker }: { title: string; kicker: string; children: ReactNode; footer: ReactNode; sticker: ReactNode }) {
   return (
-    <div className="mx-auto flex w-full max-w-sm flex-col gap-6 rounded-3xl border border-border-button-default bg-background-primary-default p-6 shadow-xs">
-      <div className="flex flex-col items-center gap-3 text-center">
-        <span className="flex size-11 items-center justify-center rounded-2xl bg-accent-500 text-white">
-          <RiRestaurantLine aria-hidden className="size-6" />
-        </span>
-        <div className="flex flex-col gap-1">
-          <h1 className="text-title-3-semibold text-text-primary">{title}</h1>
-          <p className="text-body-regular text-text-secondary">{description}</p>
+    <section className="relative isolate flex min-h-[calc(100dvh-4rem)] items-center justify-center overflow-hidden bg-p5-red px-4 py-14">
+      <div aria-hidden className="p5-halftone p5-halftone-fade absolute inset-0 -z-10" />
+      <div aria-hidden className="p5-halftone-light absolute inset-0 -z-10 bg-p5-black" style={{ clipPath: "polygon(68% 0, 100% 0, 100% 100%, 48% 100%)" }} />
+      <div aria-hidden className="p5-rays absolute -right-40 -top-40 -z-10 size-[36rem] opacity-60" />
+      <Zigzag className="p5-wiggle absolute left-[6%] top-12 w-28" />
+      <Triangle className="p5-wiggle absolute bottom-16 left-[10%] w-10" color="var(--p5-yellow)" />
+      <Sparkle className="p5-blink absolute right-[8%] top-16 w-10" color="var(--p5-yellow)" />
+      <Sparkle className="absolute bottom-20 right-[14%] w-7" />
+
+      <div className="relative w-full max-w-md">
+        <Starburst className="p5-wiggle absolute -right-6 -top-10 z-10 size-24" fill="var(--p5-yellow)">
+          <span className="block rotate-[-8deg] font-display text-base uppercase leading-none text-p5-black">{sticker}</span>
+        </Starburst>
+        <div className="relative -rotate-1 border-4 border-p5-black bg-p5-white p-7 shadow-[14px_14px_0_var(--p5-black)]">
+          <div aria-hidden className="p5-slash absolute inset-x-0 top-0 h-3 opacity-90" />
+          <span className="font-mono text-xs uppercase tracking-[0.25em] text-p5-red">{kicker}</span>
+          <h1 className="mb-6 mt-3">
+            <RansomText text={title} className="text-5xl" salt={title.length} />
+          </h1>
+          {children}
+          <p className="mt-6 border-t-[3px] border-dashed border-p5-black/25 pt-4 text-center text-sm">{footer}</p>
         </div>
       </div>
-      {children}
-      <p className="text-center text-body-2-regular text-text-secondary">{footer}</p>
-    </div>
+    </section>
   );
 }
 
@@ -56,18 +69,24 @@ export function LoginPage() {
   };
 
   return (
-    <AuthCard
-      title="Masuk ke Warung Awan"
-      description="Login sebagai admin atau buyer."
-      footer={<>Belum punya akun? <Link to="/register" className="text-text-primary underline underline-offset-2">Daftar sebagai buyer</Link></>}
+    <AuthScene
+      title="MASUK"
+      kicker="★ Calling card · Warung Awan ★"
+      sticker={<>HALO<br />LAGI!</>}
+      footer={<>Belum punya akun? <Link to="/register" className="font-semibold text-p5-red underline decoration-2 underline-offset-4">Daftar sebagai buyer</Link></>}
     >
-      <form onSubmit={submit} className="flex flex-col gap-4">
-        <Input label="Username" leadingIcon={RiUserLine} value={username} onChange={setUsername} isRequired autoComplete="username" />
-        <Input label="Password" type="password" leadingIcon={RiLockLine} value={password} onChange={setPassword} isRequired autoComplete="current-password" />
-        {error && <p className="text-body-2-medium text-text-error-primary">{error}</p>}
-        <Button type="submit" disabled={busy} className="w-full">{busy ? "Memproses…" : "Masuk"}</Button>
+      <form onSubmit={submit} className="flex flex-col gap-5">
+        <Input label="Username" icon={RiUserLine} value={username} onChange={setUsername} required autoComplete="username" />
+        <Input label="Password" type="password" icon={RiLockLine} value={password} onChange={setPassword} required autoComplete="current-password" />
+        {error && <p role="alert" className="-skew-x-6 bg-p5-black px-3 py-2 font-mono text-xs font-bold uppercase text-p5-yellow">⚠ {error}</p>}
+        <Button type="submit" variant="red" block disabled={busy} trailingIcon={RiArrowRightLine} className="mt-2">
+          {busy ? "Memproses…" : "Masuk"}
+        </Button>
+        <p className="text-center font-mono text-[11px] uppercase tracking-wider text-p5-black/55">
+          Demo: admin / admin123 · buyer / buyer123
+        </p>
       </form>
-    </AuthCard>
+    </AuthScene>
   );
 }
 
@@ -97,18 +116,21 @@ export function RegisterPage() {
   };
 
   return (
-    <AuthCard
-      title="Buat akun buyer"
-      description="Daftar untuk mulai memesan menu."
-      footer={<>Sudah punya akun? <Link to="/login" className="text-text-primary underline underline-offset-2">Masuk</Link></>}
+    <AuthScene
+      title="DAFTAR"
+      kicker="★ Gabung jadi buyer ★"
+      sticker={<>GRATIS<br />BRO!</>}
+      footer={<>Sudah punya akun? <Link to="/login" className="font-semibold text-p5-red underline decoration-2 underline-offset-4">Masuk</Link></>}
     >
-      <form onSubmit={submit} className="flex flex-col gap-4">
-        <Input label="Nama lengkap" value={nama} onChange={setNama} isRequired autoComplete="name" />
-        <Input label="Username" leadingIcon={RiUserLine} value={username} onChange={setUsername} isRequired autoComplete="username" />
-        <Input label="Password" type="password" hint="Minimal 6 karakter" leadingIcon={RiLockLine} value={password} onChange={setPassword} isRequired minLength={6} autoComplete="new-password" />
-        {error && <p className="text-body-2-medium text-text-error-primary">{error}</p>}
-        <Button type="submit" disabled={busy} className="w-full">{busy ? "Memproses…" : "Daftar"}</Button>
+      <form onSubmit={submit} className="flex flex-col gap-5">
+        <Input label="Nama lengkap" value={nama} onChange={setNama} required autoComplete="name" />
+        <Input label="Username" icon={RiUserLine} value={username} onChange={setUsername} required autoComplete="username" />
+        <Input label="Password" type="password" hint="Minimal 6 karakter" icon={RiLockLine} value={password} onChange={setPassword} required minLength={6} autoComplete="new-password" />
+        {error && <p role="alert" className="-skew-x-6 bg-p5-black px-3 py-2 font-mono text-xs font-bold uppercase text-p5-yellow">⚠ {error}</p>}
+        <Button type="submit" variant="red" block disabled={busy} trailingIcon={RiArrowRightLine} className="mt-2">
+          {busy ? "Memproses…" : "Daftar"}
+        </Button>
       </form>
-    </AuthCard>
+    </AuthScene>
   );
 }

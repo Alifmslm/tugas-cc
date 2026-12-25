@@ -1,12 +1,11 @@
 import { useEffect, useMemo, useState } from "react";
-import { RiAddLine, RiCheckLine } from "@remixicon/react";
-import { Button } from "@/components/base/buttons/button";
-import { SearchField } from "@/components/base/search-field/search-field";
-import { SegmentedControl, SegmentedControlItem } from "@/components/base/segmented-control/segmented-control";
-import { Skeleton } from "@/components/base/skeleton/skeleton";
-import { toast } from "@/components/base/toast/toast";
+import { RiAddLine, RiCheckLine, RiShoppingBag3Line } from "@remixicon/react";
+import { Button } from "@/components/ui/button";
+import { SearchInput } from "@/components/ui/field";
+import { Skeleton } from "@/components/ui/panel";
+import { toast } from "@/components/ui/toast";
 import { MenuImage } from "@/components/app/menu-image";
-import { PageTitle } from "@/components/app/layout";
+import { EmptyState, PageTitle } from "@/components/app/layout";
 import { useCart } from "@/context/cart";
 import { api, KATEGORI, rupiah } from "@/lib/api";
 import type { MenuItem } from "@/lib/api";
@@ -22,10 +21,7 @@ export function BuyerMenuPage() {
   }, []);
 
   const filtered = useMemo(
-    () =>
-      (menu ?? []).filter(
-        (m) => (kategori === "Semua" || m.kategori === kategori) && m.nama.toLowerCase().includes(q.toLowerCase()),
-      ),
+    () => (menu ?? []).filter((m) => (kategori === "Semua" || m.kategori === kategori) && m.nama.toLowerCase().includes(q.toLowerCase())),
     [menu, q, kategori],
   );
 
@@ -33,49 +29,53 @@ export function BuyerMenuPage() {
     <>
       <PageTitle
         title="Menu"
-        description="Pilih menu, tambahkan ke keranjang, lalu pesan."
-        actions={count > 0 && <Button onClick={() => setOpen(true)}>Lihat Keranjang ({count})</Button>}
+        description="Pilih menu, masukkan keranjang, lalu pesan."
+        actions={count > 0 && <Button variant="yellow" icon={RiShoppingBag3Line} onClick={() => setOpen(true)}>Keranjang ({count})</Button>}
       />
 
-      <div className="mb-6 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <SegmentedControl
-          aria-label="Kategori"
-          selectedKeys={[kategori]}
-          onSelectionChange={(keys) => setKategori(String([...keys][0] ?? "Semua"))}
-          className="self-start overflow-x-auto"
-        >
+      <div className="mb-10 flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
+        <div className="p5-tabs" role="group" aria-label="Kategori">
           {["Semua", ...KATEGORI].map((k) => (
-            <SegmentedControlItem key={k} id={k}>{k}</SegmentedControlItem>
+            <button key={k} type="button" className="p5-tab" aria-pressed={kategori === k} onClick={() => setKategori(k)}>
+              <span>{k}</span>
+            </button>
           ))}
-        </SegmentedControl>
-        <SearchField aria-label="Cari menu" placeholder="Cari menu…" value={q} onChange={setQ} className="sm:w-64" />
+        </div>
+        <SearchInput aria-label="Cari menu" placeholder="Cari menu…" value={q} onChange={setQ} className="sm:w-64" />
       </div>
 
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
-        {menu === null &&
-          Array.from({ length: 6 }).map((_, i) => <Skeleton key={i} className="h-80 rounded-3xl" />)}
+      <div className="grid grid-cols-1 gap-8 sm:grid-cols-2 lg:grid-cols-3">
+        {menu === null && Array.from({ length: 6 }).map((_, i) => <Skeleton key={i} className="h-80" />)}
 
-        {filtered.map((m) => {
+        {filtered.map((m, i) => {
           const inCart = lines.find((l) => l.menu.id === m.id)?.qty ?? 0;
           return (
-            <article key={m.id} className="flex flex-col overflow-hidden rounded-3xl border border-border-button-default bg-background-primary-default shadow-xs">
-              <MenuImage src={m.image_url} alt={m.nama} className="aspect-[16/10] w-full" />
-              <div className="flex flex-1 flex-col gap-2 p-4">
-                <span className="text-caption-1-medium text-text-tertiary">{m.kategori}</span>
-                <h3 className="text-headline-semibold text-text-primary">{m.nama}</h3>
-                <p className="line-clamp-2 text-body-2-regular text-text-secondary">{m.deskripsi}</p>
-                <div className="mt-auto flex items-center justify-between pt-2">
-                  <span className="text-headline-semibold text-text-primary">{rupiah(m.harga)}</span>
+            <article key={m.id} className="p5-card relative flex flex-col" style={{ transform: `rotate(${i % 2 ? 1 : -1}deg)` }}>
+              <div className="relative overflow-hidden border-b-[3px] border-p5-black">
+                <MenuImage src={m.image_url} alt={m.nama} className="aspect-[16/10] w-full" />
+                <div aria-hidden className="p5-halftone absolute inset-0 opacity-25 mix-blend-multiply" />
+              </div>
+              <span className="absolute -left-3 top-3 -skew-x-12 bg-p5-red px-3 py-1 text-p5-white shadow-hard-sm">
+                <span className="inline-block skew-x-12 font-display text-lg">{rupiah(m.harga)}</span>
+              </span>
+              {inCart > 0 && (
+                <span className="absolute -right-3 -top-3 flex size-10 rotate-12 items-center justify-center rounded-full border-[3px] border-p5-black bg-p5-yellow font-display text-lg">{inCart}</span>
+              )}
+              <div className="flex flex-1 flex-col gap-2 p-5">
+                <span className="font-mono text-[11px] uppercase tracking-widest text-p5-red">{m.kategori}</span>
+                <h3 className="font-display text-2xl uppercase leading-tight">{m.nama}</h3>
+                <p className="line-clamp-2 text-sm text-p5-black/70">{m.deskripsi}</p>
+                <div className="mt-auto flex justify-end pt-3">
                   <Button
-                    size="small"
-                    variant={inCart ? "secondary" : "primary"}
-                    leadingIcon={inCart ? RiCheckLine : RiAddLine}
+                    size="sm"
+                    variant={inCart ? "yellow" : "ink"}
+                    icon={inCart ? RiCheckLine : RiAddLine}
                     onClick={() => {
                       add(m);
-                      toast(`${m.nama} ditambahkan`, { status: "success", duration: 2000 });
+                      toast(`${m.nama} +1`, { status: "success", duration: 1800 });
                     }}
                   >
-                    {inCart ? `${inCart} di keranjang` : "Tambah"}
+                    {inCart ? "Tambah lagi" : "Tambah"}
                   </Button>
                 </div>
               </div>
@@ -84,9 +84,7 @@ export function BuyerMenuPage() {
         })}
       </div>
 
-      {menu !== null && filtered.length === 0 && (
-        <p className="py-16 text-center text-body-regular text-text-tertiary">Menu tidak ditemukan.</p>
-      )}
+      {menu !== null && filtered.length === 0 && <EmptyState>Menu tidak ditemukan</EmptyState>}
     </>
   );
 }

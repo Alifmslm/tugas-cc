@@ -1,9 +1,6 @@
 import { Link, NavLink, useNavigate } from "react-router-dom";
 import { RiLogoutBoxRLine, RiRestaurantLine, RiShoppingBag3Line } from "@remixicon/react";
-import { Button } from "@/components/base/buttons/button";
-import { Avatar } from "@/components/base/avatar/avatar";
-import { Counter } from "@/components/base/badges/counter";
-import { ThemeToggle } from "@/components/application/theme/theme-toggle";
+import { Button } from "@/components/ui/button";
 import { InstanceBadge } from "@/components/app/instance-badge";
 import { useAuth } from "@/context/auth";
 import { useCart } from "@/context/cart";
@@ -21,6 +18,12 @@ const NAV = {
   ],
 };
 
+const navClass = ({ isActive }: { isActive: boolean }) =>
+  cx(
+    "inline-block shrink-0 -skew-x-12 border-2 px-3 py-1 font-display text-base uppercase tracking-wide outline-none transition-colors focus-visible:outline-dashed focus-visible:outline-2 focus-visible:outline-p5-yellow",
+    isActive ? "border-p5-white bg-p5-red text-p5-white shadow-[3px_3px_0_var(--p5-white)]" : "border-transparent text-p5-white/75 hover:text-p5-yellow",
+  );
+
 export function AppHeader({ onCartClick }: { onCartClick?: () => void }) {
   const { user, logout } = useAuth();
   const { count } = useCart();
@@ -31,76 +34,67 @@ export function AppHeader({ onCartClick }: { onCartClick?: () => void }) {
     navigate("/");
   };
 
+  const links = user ? NAV[user.role] : [];
+
   return (
-    <header className="sticky top-0 z-40 border-b border-separator-border bg-background-full/85 backdrop-blur">
-      <div className="mx-auto flex h-16 max-w-6xl items-center gap-3 px-4">
-        <Link to="/" className="flex items-center gap-2 text-text-primary">
-          <span className="flex size-8 items-center justify-center rounded-xl bg-accent-500 text-white">
-            <RiRestaurantLine aria-hidden className="size-5" />
+    <header className="p5-on-dark p5-halftone-light sticky top-0 z-40 border-b-4 border-p5-red bg-p5-black text-p5-white">
+      <div className="mx-auto flex h-16 max-w-6xl items-center gap-4 px-4">
+        <Link to="/" className="group flex shrink-0 items-center gap-2 outline-none focus-visible:outline-dashed focus-visible:outline-2 focus-visible:outline-p5-yellow">
+          <span className="flex size-9 -skew-x-12 items-center justify-center border-2 border-p5-white bg-p5-red shadow-[3px_3px_0_var(--p5-white)] transition-transform group-hover:rotate-[-8deg]">
+            <RiRestaurantLine aria-hidden className="size-5 skew-x-12" />
           </span>
-          <span className="hidden text-headline-semibold sm:inline">Warung Awan</span>
+          <span className="hidden font-display text-xl uppercase leading-none tracking-wide sm:inline">
+            Warung <span className="text-p5-red">Awan</span>
+          </span>
         </Link>
 
-        {user && (
-          <nav className="hidden items-center gap-1 md:flex">
-            {NAV[user.role].map((n) => (
-              <NavLink
-                key={n.to}
-                to={n.to}
-                end={n.end}
-                className={({ isActive }) =>
-                  cx(
-                    "rounded-lg px-3 py-1.5 text-body-medium outline-none transition-colors focus-visible:ring-2 focus-visible:ring-border-focus-ring",
-                    isActive ? "bg-background-secondary-default text-text-primary" : "text-text-secondary hover:text-text-primary",
-                  )
-                }
-              >
-                {n.label}
+        {links.length > 0 && (
+          <nav className="ms-2 hidden items-center gap-1 md:flex" aria-label="Navigasi utama">
+            {links.map((n) => (
+              <NavLink key={n.to} to={n.to} end={n.end} className={navClass}>
+                <span className="inline-block skew-x-12">{n.label}</span>
               </NavLink>
             ))}
           </nav>
         )}
 
-        <div className="ms-auto flex items-center gap-2">
+        <div className="ms-auto flex items-center gap-3">
           <InstanceBadge />
-          <span className="hidden sm:block"><ThemeToggle appearance="segmented" size="small" /></span>
           {user?.role === "buyer" && onCartClick && (
-            <Button variant="secondary" size="small" leadingIcon={RiShoppingBag3Line} onClick={onCartClick}>
-              Keranjang {count > 0 && <Counter>{count}</Counter>}
+            <Button variant="yellow" size="sm" icon={RiShoppingBag3Line} onClick={onCartClick} aria-label={`Keranjang, ${count} item`}>
+              <span className="hidden sm:inline">Keranjang</span>
+              {count > 0 && (
+                <span className="flex size-5 items-center justify-center rounded-full border-2 border-p5-black bg-p5-red font-mono text-[10px] font-bold text-p5-white">{count}</span>
+              )}
             </Button>
           )}
           {user ? (
             <>
-              <div className="hidden items-center gap-2 sm:flex">
-                <Avatar size="md" initials={user.nama.slice(0, 1).toUpperCase()} color={user.role === "admin" ? "blue" : "lime"} />
-                <div className="flex flex-col">
-                  <span className="text-body-2-medium text-text-primary">{user.nama}</span>
-                  <span className="text-caption-1-regular text-text-tertiary capitalize">{user.role}</span>
+              <div className="hidden items-center gap-2 lg:flex">
+                <span className="flex size-9 items-center justify-center rounded-full border-2 border-p5-white bg-p5-red font-display text-lg">
+                  {user.nama.slice(0, 1).toUpperCase()}
+                </span>
+                <div className="flex flex-col leading-tight">
+                  <span className="text-sm font-semibold">{user.nama}</span>
+                  <span className="font-mono text-[10px] uppercase tracking-widest text-p5-yellow">{user.role}</span>
                 </div>
               </div>
-              <Button variant="ghost" size="small" iconOnly leadingIcon={RiLogoutBoxRLine} aria-label="Logout" onClick={handleLogout} />
+              <Button variant="white" size="sm" iconOnly icon={RiLogoutBoxRLine} aria-label="Logout" title="Logout" onClick={handleLogout} />
             </>
           ) : (
             <>
-              <Button variant="ghost" size="small" onClick={() => navigate("/login")}>Masuk</Button>
-              <Button size="small" onClick={() => navigate("/register")}>Daftar</Button>
+              <Button variant="white" size="sm" onClick={() => navigate("/login")}>Masuk</Button>
+              <Button variant="red" size="sm" onClick={() => navigate("/register")} className="hidden min-[400px]:inline-flex">Daftar</Button>
             </>
           )}
         </div>
       </div>
 
-      {user && (
-        <nav className="flex gap-1 overflow-x-auto px-4 pb-2 md:hidden">
-          {NAV[user.role].map((n) => (
-            <NavLink
-              key={n.to}
-              to={n.to}
-              end={n.end}
-              className={({ isActive }) =>
-                cx("shrink-0 rounded-lg px-3 py-1.5 text-body-medium", isActive ? "bg-background-secondary-default text-text-primary" : "text-text-secondary")
-              }
-            >
-              {n.label}
+      {links.length > 0 && (
+        <nav className="flex gap-2 overflow-x-auto px-4 pb-3 md:hidden" aria-label="Navigasi utama">
+          {links.map((n) => (
+            <NavLink key={n.to} to={n.to} end={n.end} className={navClass}>
+              <span className="inline-block skew-x-12">{n.label}</span>
             </NavLink>
           ))}
         </nav>

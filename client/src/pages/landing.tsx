@@ -2,13 +2,12 @@ import { useEffect, useRef, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { RiArrowRightLine, RiShuffleLine, RiShoppingBag3Line } from "@remixicon/react";
 import { MenuImage } from "@/components/app/menu-image";
-import { FoodSticker, JaggedBlob, Marquee, RansomText, Sparkle, Squiggle, Starburst, Triangle, Zigzag } from "@/components/landing/p5";
+import { FoodSticker, JaggedBlob, Marquee, RansomText, Sparkle, Squiggle, Starburst, Triangle, Zigzag } from "@/components/ui/decor";
 import { useAuth } from "@/context/auth";
 import { useCart } from "@/context/cart";
 import { api, rupiah } from "@/lib/api";
 import type { Anggota, InstanceInfo, MenuItem } from "@/lib/api";
 import { cx } from "@/utils/cx";
-import "@/styles/landing.css";
 
 const CODENAMES = ["SAMBAL", "KERUPUK", "RENDANG", "CILOK", "SEBLAK", "TEMPE"];
 const shortPrice = (n: number) => `${Math.round(n / 1000)}K`;
